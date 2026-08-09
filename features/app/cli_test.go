@@ -8,11 +8,16 @@ import (
 
 func runAppCommand(t *testing.T, args ...string) (string, string, error) {
 	t.Helper()
+	return runAppCommandWithInput(t, "", args...)
+}
+
+func runAppCommandWithInput(t *testing.T, input string, args ...string) (string, string, error) {
+	t.Helper()
 	var out, errBuf bytes.Buffer
 	Command.SetArgs(args)
 	Command.SetOut(&out)
 	Command.SetErr(&errBuf)
-	Command.SetIn(strings.NewReader(""))
+	Command.SetIn(strings.NewReader(input))
 	err := Command.Execute()
 	return out.String(), errBuf.String(), err
 }
@@ -30,6 +35,36 @@ func TestCLIAdd(t *testing.T) {
 	}
 	if len(apps) != 1 || apps[0].Name != "rider" {
 		t.Errorf("LoadApps() = %v, want [{rider false}]", apps)
+	}
+}
+
+func TestCLIAddTerminal(t *testing.T) {
+	isolatedDataDir(t)
+	t.Cleanup(func() { terminal = false })
+
+	if _, _, err := runAppCommand(t, "add", "rider", "--terminal"); err != nil {
+		t.Fatalf("app add rider --terminal: %v", err)
+	}
+	if _, _, err := runAppCommand(t, "add", "code", "-t"); err != nil {
+		t.Fatalf("app add code -t: %v", err)
+	}
+	terminal = false
+	if _, _, err := runAppCommand(t, "add", "vim"); err != nil {
+		t.Fatalf("app add vim: %v", err)
+	}
+
+	apps, err := LoadApps()
+	if err != nil {
+		t.Fatalf("LoadApps() error = %v", err)
+	}
+	want := []App{{Name: "rider", IsTerminal: true}, {Name: "code", IsTerminal: true}, {Name: "vim"}}
+	if len(apps) != len(want) {
+		t.Fatalf("LoadApps() = %v, want %v", apps, want)
+	}
+	for i := range want {
+		if apps[i] != want[i] {
+			t.Errorf("LoadApps()[%d] = %+v, want %+v", i, apps[i], want[i])
+		}
 	}
 }
 
@@ -127,7 +162,7 @@ func TestCLIClear(t *testing.T) {
 		}
 	}
 
-	if _, _, err := runAppCommand(t, "clear"); err != nil {
+	if _, _, err := runAppCommandWithInput(t, "y\n", "clear"); err != nil {
 		t.Fatalf("app clear: %v", err)
 	}
 
@@ -140,11 +175,55 @@ func TestCLIClear(t *testing.T) {
 	}
 }
 
+func TestCLIClearConfirmAbort(t *testing.T) {
+	isolatedDataDir(t)
+
+	for _, name := range []string{"rider", "code"} {
+		if _, _, err := runAppCommand(t, "add", name); err != nil {
+			t.Fatalf("app add %s: %v", name, err)
+		}
+	}
+
+	if _, _, err := runAppCommandWithInput(t, "n\n", "clear"); err != nil {
+		t.Fatalf("app clear (abort): %v", err)
+	}
+
+	apps, err := LoadApps()
+	if err != nil {
+		t.Fatalf("LoadApps() error = %v", err)
+	}
+	if len(apps) != 2 {
+		t.Errorf("LoadApps() after aborted clear = %v, want unchanged", apps)
+	}
+}
+
+func TestCLIClearForce(t *testing.T) {
+	isolatedDataDir(t)
+
+	for _, name := range []string{"rider", "code"} {
+		if _, _, err := runAppCommand(t, "add", name); err != nil {
+			t.Fatalf("app add %s: %v", name, err)
+		}
+	}
+
+	if _, _, err := runAppCommand(t, "clear", "--force"); err != nil {
+		t.Fatalf("app clear --force: %v", err)
+	}
+
+	apps, err := LoadApps()
+	if err != nil {
+		t.Fatalf("LoadApps() error = %v", err)
+	}
+	if len(apps) != 0 {
+		t.Errorf("LoadApps() after clear --force = %v, want empty", apps)
+	}
+}
+
 func TestCLIWorkflow(t *testing.T) {
 	isolatedDataDir(t)
 
 	steps := []struct {
-		args  []string
+		args    []string
 		wantErr bool
 	}{
 		{[]string{"add", "rider"}, false},
@@ -153,7 +232,7 @@ func TestCLIWorkflow(t *testing.T) {
 		{[]string{"list"}, false},
 		{[]string{"remove", "code"}, false},
 		{[]string{"remove", "code"}, true},
-		{[]string{"clear"}, false},
+		{[]string{"clear", "--force"}, false},
 	}
 	for _, step := range steps {
 		_, _, err := runAppCommand(t, step.args...)

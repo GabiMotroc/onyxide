@@ -22,7 +22,7 @@ _mycli_preexec() {
 
 _mycli_precmd() {
   if [[ -n "$MYCLI_LAST_CMD" ]]; then
-	local parts=("${(@z)MYCLI_LAST_CMD}")
+	local parts=("${(@Q)${(@z)MYCLI_LAST_CMD}}")
 	command onyxide proj add --silent "${parts[1]}" "${parts[2]}" >/dev/null 2>&1 &!
     unset MYCLI_LAST_CMD
     unset MYCLI_LAST_PWD
