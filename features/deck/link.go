@@ -27,6 +27,17 @@ type incoming struct {
 	Rev  int64  `json:"rev"`
 	ID   int    `json:"id"`
 	Dir  int    `json:"dir"`
+
+	// Touch reports, logged to help diagnose how the panel behaves.
+	Target  int `json:"target"`
+	DX      int `json:"dx"`
+	DY      int `json:"dy"`
+	Drift   int `json:"drift"`
+	Dragged int `json:"dragged"`
+	Z       int `json:"z"`
+	FirmDX  int `json:"fdx"`
+	Millis  int `json:"ms"`
+	Samples int `json:"n"`
 }
 
 // link is an open connection to a board that has identified itself.

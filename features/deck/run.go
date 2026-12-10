@@ -231,6 +231,10 @@ func (s *session) handle(m incoming) error {
 	case "hello":
 		// The board restarted, so it needs everything again.
 		return s.sendState()
+	case "touch":
+		log.Printf("touch target=%d dx=%d dy=%d drift=%d dragged=%d z=%d fdx=%d ms=%d n=%d",
+			m.Target, m.DX, m.DY, m.Drift, m.Dragged, m.Z, m.FirmDX, m.Millis, m.Samples)
+		return nil
 	case "press":
 		return s.press(m)
 	case "nav":
