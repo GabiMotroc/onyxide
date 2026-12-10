@@ -60,18 +60,18 @@ type Button struct {
 const sampleConfig = `{
   "rows": 2,
   "cols": 3,
-  "display": { "rotation": 1, "invert": false, "brightness": 255 },
+  "display": { "rotation": 1, "invert": true, "brightness": 255 },
   "pages": [
     { "name": "Projects", "source": "onyxide", "limit": 12 },
     {
       "name": "Tools",
       "buttons": [
-        { "label": "Lazygit",  "icon": "git",      "color": "#c2410c", "run": "lazygit", "terminal": true },
-        { "label": "Terminal", "icon": "terminal", "color": "#374151", "run": "pwsh", "terminal": true },
-        { "label": "Save",     "icon": "save",     "color": "#2e7d32", "keys": "ctrl+s" },
-        { "label": "Commands", "icon": "command",  "color": "#6d28d9", "keys": "ctrl+shift+p" },
-        { "label": "Prev",     "icon": "prev",     "color": "#0e7490", "keys": "media_prev" },
-        { "label": "Next",     "icon": "next",     "color": "#0e7490", "keys": "media_next" }
+        { "label": "Lazygit",  "icon": "git",      "color": "#b5562f", "run": "lazygit", "terminal": true },
+        { "label": "Terminal", "icon": "terminal", "color": "#46505e", "run": "pwsh", "terminal": true },
+        { "label": "Save",     "icon": "save",     "color": "#3b7d4f", "keys": "ctrl+s" },
+        { "label": "Commands", "icon": "command",  "color": "#6c4fa3", "keys": "ctrl+shift+p" },
+        { "label": "Prev",     "icon": "prev",     "color": "#2a7f86", "keys": "media_prev" },
+        { "label": "Next",     "icon": "next",     "color": "#2a7f86", "keys": "media_next" }
       ]
     }
   ]

@@ -226,10 +226,10 @@ func TestProjectButtonsShowTheIDE(t *testing.T) {
 	buttons := buildScreens(cfg, projects)[0].Buttons
 
 	rider, code := buttons[0], buttons[1]
-	if rider.Label != "Api" || rider.Sub != "Rider" || rider.Icon != "rider" || rider.Color != "#9c1c6b" {
+	if rider.Label != "Api" || rider.Sub != "Rider" || rider.Icon != "rider" || rider.Color != "#96407e" {
 		t.Errorf("rider button = %+v", rider)
 	}
-	if code.Label != "Api" || code.Sub != "VS Code" || code.Icon != "vscode" || code.Color != "#0a6ebd" {
+	if code.Label != "Api" || code.Sub != "VS Code" || code.Icon != "vscode" || code.Color != "#2f6fa8" {
 		t.Errorf("code button = %+v", code)
 	}
 }

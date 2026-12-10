@@ -35,13 +35,27 @@ onyxide deck init            # create deck.json
 onyxide deck                 # run it
 onyxide deck check           # validate deck.json and show what it will display
 onyxide deck icons           # list the icons
-onyxide deck autostart on    # start at login (Windows)
+onyxide deck autostart on    # start at login
+onyxide deck doctor          # check this system is set up for the deck
 onyxide deck update fw.bin   # install firmware without touching the board's buttons
 ```
 
 Saving `deck.json` updates the screen. While the PC is locked the deck ignores
 taps and hides its buttons, showing only the time and CPU and memory load.
 
-Windows detects locking directly. Linux asks systemd-logind, so it needs a screen
-locker that reports to logind: check the deck hides itself when you lock. Other
-systems cannot detect locking, and the deck stays active.
+The panel on USB-C boards shows colours inverted, so `deck.json` has `"invert": true`.
+If the background is white rather than black, flip that setting.
+
+### Linux
+
+Linux support is written for KDE on Kubuntu and has not been tried on a real desktop
+yet, so expect some rough edges. Start with `onyxide deck doctor`, which prints the
+commands for anything missing. It needs access to the serial port and `/dev/uinput`.
+
+- Shortcut buttons use a virtual keyboard, which works on both Wayland and X11.
+- `"terminal": true` opens `$TERMINAL`, or the first terminal found, starting with Konsole.
+- `deck autostart on` installs a systemd user service.
+- Locking is detected through systemd-logind, so the screen locker must report to it:
+  check the deck shows its lock screen when you lock. Other systems cannot detect
+  locking, and the deck stays active.
+- Firmware updates use `flash.sh` from the firmware repo.

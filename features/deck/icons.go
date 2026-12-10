@@ -31,32 +31,33 @@ type appStyle struct {
 	color string
 }
 
-// appStyles is keyed by the command Onyxide runs. Add an app here, or drop
+// appStyles uses the deck's palette, so every app sits well on the black background.
+// It is keyed by the command Onyxide runs. Add an app here, or drop
 // <command>.png in the icons folder to give any app an icon.
 var appStyles = map[string]appStyle{
-	"rider":         {"Rider", "rider", "#9c1c6b"},
-	"code":          {"VS Code", "vscode", "#0a6ebd"},
-	"code-insiders": {"VS Code Insiders", "vscode", "#1a7f5a"},
-	"devenv":        {"Visual Studio", "visualstudio", "#68217a"},
-	"idea":          {"IntelliJ", "intellij", "#b3254f"},
-	"webstorm":      {"WebStorm", "webstorm", "#0079a8"},
-	"pycharm":       {"PyCharm", "pycharm", "#1f8f4e"},
-	"goland":        {"GoLand", "goland", "#1769aa"},
-	"clion":         {"CLion", "clion", "#0b8068"},
-	"rustrover":     {"RustRover", "rustrover", "#b4501a"},
-	"phpstorm":      {"PhpStorm", "phpstorm", "#6d3bb0"},
-	"rubymine":      {"RubyMine", "rubymine", "#b3254f"},
-	"datagrip":      {"DataGrip", "datagrip", "#3a7d44"},
-	"studio":        {"Android Studio", "androidstudio", "#2e7d32"},
-	"nvim":          {"Neovim", "neovim", "#2f6f3e"},
-	"vim":           {"Vim", "vim", "#1b7a3d"},
-	"subl":          {"Sublime Text", "sublime", "#b85a00"},
-	"zed":           {"Zed", "zed", "#3b5bdb"},
-	"cursor":        {"Cursor", "cursor", "#374151"},
-	"notepad++":     {"Notepad++", "notepadpp", "#2e7d32"},
+	"rider":         {"Rider", "rider", "#96407e"},
+	"code":          {"VS Code", "vscode", "#2f6fa8"},
+	"code-insiders": {"VS Code Insiders", "vscode", "#2a7f86"},
+	"devenv":        {"Visual Studio", "visualstudio", "#6c4fa3"},
+	"idea":          {"IntelliJ", "intellij", "#a83e4a"},
+	"webstorm":      {"WebStorm", "webstorm", "#2a7f86"},
+	"pycharm":       {"PyCharm", "pycharm", "#3b7d4f"},
+	"goland":        {"GoLand", "goland", "#2f6fa8"},
+	"clion":         {"CLion", "clion", "#2a7f86"},
+	"rustrover":     {"RustRover", "rustrover", "#b5562f"},
+	"phpstorm":      {"PhpStorm", "phpstorm", "#6c4fa3"},
+	"rubymine":      {"RubyMine", "rubymine", "#a83e4a"},
+	"datagrip":      {"DataGrip", "datagrip", "#3b7d4f"},
+	"studio":        {"Android Studio", "androidstudio", "#3b7d4f"},
+	"nvim":          {"Neovim", "neovim", "#3b7d4f"},
+	"vim":           {"Vim", "vim", "#3b7d4f"},
+	"subl":          {"Sublime Text", "sublime", "#a8722a"},
+	"zed":           {"Zed", "zed", "#2f6fa8"},
+	"cursor":        {"Cursor", "cursor", "#46505e"},
+	"notepad++":     {"Notepad++", "notepadpp", "#3b7d4f"},
 }
 
-const defaultProjectColor = "#1d4e89"
+const defaultProjectColor = "#46505e"
 
 func iconsDir() string {
 	return filepath.Join(store.DataDir(), "icons")

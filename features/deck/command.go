@@ -93,7 +93,7 @@ var iconsCmd = &cobra.Command{
 
 var autostartCmd = &cobra.Command{
 	Use:       "autostart [on|off]",
-	Short:     "Start the deck when you log in to Windows",
+	Short:     "Start the deck when you log in",
 	Args:      cobra.MatchAll(cobra.MaximumNArgs(1), cobra.OnlyValidArgs),
 	ValidArgs: []string{"on", "off"},
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -139,10 +139,19 @@ var updateCmd = &cobra.Command{
 	},
 }
 
+var doctorCmd = &cobra.Command{
+	Use:   "doctor",
+	Short: "Check that this system is set up for the deck",
+	Args:  cobra.NoArgs,
+	Run: func(cmd *cobra.Command, _ []string) {
+		runDoctor(cmd.OutOrStdout())
+	},
+}
+
 func init() {
 	Command.PersistentFlags().StringVar(&portFlag, "port", "", "serial port, e.g. COM4 (default: detect)")
 	Command.Flags().StringVar(&logFlag, "log", "", "write the log to this file")
-	Command.AddCommand(initCmd, checkCmd, pathCmd, iconsCmd, autostartCmd, updateCmd)
+	Command.AddCommand(initCmd, checkCmd, pathCmd, iconsCmd, autostartCmd, updateCmd, doctorCmd)
 }
 
 func runDeck(_ *cobra.Command, _ []string) error {
