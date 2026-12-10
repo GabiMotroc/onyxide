@@ -76,9 +76,14 @@ func serve(ctx context.Context, portOverride string) error {
 			continue
 		}
 		lastStatus = ""
-		log.Printf("connected on %s", l.name)
+		log.Printf("connected on %s, firmware %d", l.name, l.firmware)
 		err = runSession(ctx, l, cfg)
 		l.close()
+		publishState(func(state *deckState) {
+			state.Connected = false
+			state.Port = ""
+			state.Firmware = 0
+		})
 		if ctx.Err() == nil {
 			log.Printf("connection lost: %v", err)
 		}
@@ -95,6 +100,12 @@ func sleep(ctx context.Context, d time.Duration) {
 
 func runSession(ctx context.Context, l *link, cfg Config) error {
 	s := &session{link: l, cfg: cfg, locked: isSessionLocked(), started: make(map[string]time.Time)}
+	publishState(func(state *deckState) {
+		state.Connected = true
+		state.Port = l.name
+		state.Firmware = l.firmware
+		state.Locked = s.locked
+	})
 	s.info.update()
 	s.rebuild()
 	if err := s.sendState(); err != nil {
@@ -246,8 +257,10 @@ func (s *session) handle(m incoming) error {
 		// The board restarted, so it needs everything again.
 		return s.sendState()
 	case "touch":
-		log.Printf("touch target=%d dx=%d dy=%d drift=%d dragged=%d z=%d fdx=%d ms=%d n=%d",
-			m.Target, m.DX, m.DY, m.Drift, m.Dragged, m.Z, m.FirmDX, m.Millis, m.Samples)
+		if debugFlag {
+			log.Printf("touch target=%d dx=%d dy=%d drift=%d dragged=%d z=%d fdx=%d ms=%d n=%d",
+				m.Target, m.DX, m.DY, m.Drift, m.Dragged, m.Z, m.FirmDX, m.Millis, m.Samples)
+		}
 		return nil
 	case "press":
 		return s.press(m)
@@ -277,6 +290,7 @@ func (s *session) refreshLock() error {
 		return nil
 	}
 	s.locked = locked
+	publishState(func(state *deckState) { state.Locked = locked })
 	if locked {
 		log.Printf("PC locked: deck disabled")
 	} else {

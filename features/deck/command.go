@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/spf13/cobra"
 )
@@ -20,8 +21,9 @@ const maxLogBytes = 1 << 20
 var errNoConfig = errors.New("no deck config yet, create one with: onyxide deck init")
 
 var (
-	portFlag string
-	logFlag  string
+	portFlag  string
+	logFlag   string
+	debugFlag bool
 )
 
 // Command runs the touchscreen deck and manages its config.
@@ -148,13 +150,46 @@ var doctorCmd = &cobra.Command{
 	},
 }
 
+var statusCmd = &cobra.Command{
+	Use:   "status",
+	Short: "Show whether the deck is running, connected and locked",
+	Args:  cobra.NoArgs,
+	Run: func(cmd *cobra.Command, _ []string) {
+		state, running := readRunningDeck()
+		// Autostart is not available everywhere, which simply reads as off.
+		autostart, _ := autostartStatus()
+		fmt.Fprint(cmd.OutOrStdout(), formatStatus(state, running, autostart))
+	},
+}
+
+var stopCmd = &cobra.Command{
+	Use:   "stop",
+	Short: "Stop the running deck",
+	Args:  cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, _ []string) error {
+		stopped, err := stopRunningDeck()
+		if err != nil {
+			return err
+		}
+		if stopped {
+			fmt.Fprintln(cmd.OutOrStdout(), "the deck has stopped")
+		} else {
+			fmt.Fprintln(cmd.OutOrStdout(), "the deck was not running")
+		}
+		return nil
+	},
+}
+
 func init() {
 	Command.PersistentFlags().StringVar(&portFlag, "port", "", "serial port, e.g. COM4 (default: detect)")
 	Command.Flags().StringVar(&logFlag, "log", "", "write the log to this file")
-	Command.AddCommand(initCmd, checkCmd, pathCmd, iconsCmd, autostartCmd, updateCmd, doctorCmd)
+	Command.Flags().BoolVar(&debugFlag, "debug", false, "also log the details of every touch")
+	Command.AddCommand(initCmd, checkCmd, pathCmd, iconsCmd, autostartCmd, updateCmd, doctorCmd, statusCmd, stopCmd)
 }
 
-func runDeck(_ *cobra.Command, _ []string) error {
+func runDeck(cmd *cobra.Command, _ []string) error {
+	// From here on, an error is about the deck, not about how it was called.
+	cmd.SilenceUsage = true
 	if logFlag != "" {
 		if err := os.MkdirAll(filepath.Dir(logFlag), 0755); err != nil {
 			return err
@@ -173,7 +208,11 @@ func runDeck(_ *cobra.Command, _ []string) error {
 	if _, err := loadConfigOrHint(); errors.Is(err, errNoConfig) {
 		return err
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	if err := claimDeck(); err != nil {
+		return err
+	}
+	defer releaseDeck()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	return serve(ctx, portFlag)
 }

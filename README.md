@@ -32,7 +32,9 @@ go install ./cmd/o
 
 ```bash
 onyxide deck init            # create deck.json
-onyxide deck                 # run it
+onyxide deck                 # run it (--debug also logs every touch)
+onyxide deck status          # is it running, connected, locked?
+onyxide deck stop            # stop the running deck
 onyxide deck check           # validate deck.json and show what it will display
 onyxide deck icons           # list the icons
 onyxide deck autostart on    # start at login
@@ -42,6 +44,16 @@ onyxide deck update fw.bin   # install firmware without touching the board's but
 
 Saving `deck.json` updates the screen. While the PC is locked the deck ignores
 taps and hides its buttons, showing only the time and CPU and memory load.
+
+A button can differ between systems, so one `deck.json` works on all your machines.
+A button with no action on a system is hidden there:
+
+```json
+{ "label": "Terminal", "run": "pwsh", "terminal": true, "linux": { "run": "bash" } }
+{ "label": "Herdr", "windows": { "run": "herdr-app.exe" } }
+```
+
+The overrides are `windows`, `linux` and `macos`, and each can set any button field.
 
 The panel on USB-C boards shows colours inverted, so `deck.json` has `"invert": true`.
 If the background is white rather than black, flip that setting.

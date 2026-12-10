@@ -32,7 +32,7 @@ type incoming struct {
 	ID      int    `json:"id"`
 	Dir     int    `json:"dir"`
 
-	// Touch reports, logged to help diagnose how the panel behaves.
+	// Touch reports, logged with --debug to help diagnose how the panel behaves.
 	Target  int `json:"target"`
 	DX      int `json:"dx"`
 	DY      int `json:"dy"`

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 )
 
@@ -55,6 +56,11 @@ type Button struct {
 	Cwd      string `json:"cwd,omitempty"`
 	Terminal bool   `json:"terminal,omitempty"`
 	Keys     string `json:"keys,omitempty"`
+
+	// Windows, Linux and MacOS change the button on that system. See ButtonOverride.
+	Windows *ButtonOverride `json:"windows,omitempty"`
+	Linux   *ButtonOverride `json:"linux,omitempty"`
+	MacOS   *ButtonOverride `json:"macos,omitempty"`
 }
 
 const sampleConfig = `{
@@ -67,7 +73,7 @@ const sampleConfig = `{
       "name": "Tools",
       "buttons": [
         { "label": "Lazygit",  "icon": "git",      "color": "#b5562f", "run": "lazygit", "terminal": true },
-        { "label": "Terminal", "icon": "terminal", "color": "#46505e", "run": "pwsh", "terminal": true },
+        { "label": "Terminal", "icon": "terminal", "color": "#46505e", "run": "pwsh", "terminal": true, "linux": { "run": "exec \"$SHELL\"" } },
         { "label": "Save",     "icon": "save",     "color": "#3b7d4f", "keys": "ctrl+s" },
         { "label": "Commands", "icon": "command",  "color": "#6c4fa3", "keys": "ctrl+shift+p" },
         { "label": "Prev",     "icon": "prev",     "color": "#2a7f86", "keys": "media_prev" },
@@ -93,6 +99,15 @@ func LoadConfig() (Config, error) {
 }
 
 func parseConfig(data []byte) (Config, error) {
+	c, err := parseRawConfig(data)
+	if err != nil {
+		return Config{}, err
+	}
+	return c.forSystem(runtime.GOOS), nil
+}
+
+// parseRawConfig keeps the overrides for every system.
+func parseRawConfig(data []byte) (Config, error) {
 	var c Config
 	dec := json.NewDecoder(strings.NewReader(string(data)))
 	dec.DisallowUnknownFields()
@@ -157,35 +172,6 @@ func (p Page) validate() error {
 	for _, b := range p.Buttons {
 		if err := b.validate(); err != nil {
 			return fmt.Errorf("button %q: %w", b.Label, err)
-		}
-	}
-	return nil
-}
-
-func (b Button) validate() error {
-	if b.Label == "" {
-		return errors.New("needs a label")
-	}
-	if b.Color != "" && !hexColor.MatchString(b.Color) {
-		return fmt.Errorf("color %q must look like #2e7d32", b.Color)
-	}
-	actions := 0
-	for _, set := range []bool{b.Project != "", b.Run != "", b.Keys != ""} {
-		if set {
-			actions++
-		}
-	}
-	if actions != 1 {
-		return errors.New(`needs exactly one of "project", "run" or "keys"`)
-	}
-	if b.Keys != "" {
-		if _, err := parseKeys(b.Keys); err != nil {
-			return err
-		}
-	}
-	if b.Icon != "" {
-		if _, err := loadIcon(b.Icon); err != nil {
-			return err
 		}
 	}
 	return nil
