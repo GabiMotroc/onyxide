@@ -39,5 +39,9 @@ onyxide deck autostart on    # start at login (Windows)
 onyxide deck update fw.bin   # install firmware without touching the board's buttons
 ```
 
-Saving `deck.json` updates the screen. While the PC is locked the deck hides
-everything and ignores taps.
+Saving `deck.json` updates the screen. While the PC is locked the deck ignores
+taps and hides its buttons, showing only the time and CPU and memory load.
+
+Windows detects locking directly. Linux asks systemd-logind, so it needs a screen
+locker that reports to logind: check the deck hides itself when you lock. Other
+systems cannot detect locking, and the deck stays active.

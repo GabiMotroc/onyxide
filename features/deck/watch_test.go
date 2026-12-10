@@ -32,6 +32,8 @@ type sentMessage struct {
 	Name string `json:"name"`
 	Rev  int64  `json:"rev"`
 	M    string `json:"m"`
+	Time string `json:"time"`
+	Date string `json:"date"`
 	Btn  []struct {
 		Label string `json:"l"`
 	} `json:"btn"`

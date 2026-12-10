@@ -20,6 +20,8 @@ const (
 	toastMaxLen  = 38
 	// How often to look for the PC being locked. Each tap also checks for itself.
 	lockCheckInterval = 500 * time.Millisecond
+	// How often the lock screen's clock and load are refreshed.
+	lockInfoInterval = 2 * time.Second
 	// Repeat taps on a button that starts something are treated as one tap.
 	actionCooldown = 1500 * time.Millisecond
 )
@@ -40,6 +42,7 @@ type session struct {
 	projects []proj.Project
 	locked   bool
 	started  map[string]time.Time
+	info     lockInfo
 }
 
 // serve keeps the deck connected until ctx ends, reconnecting whenever the
@@ -92,6 +95,7 @@ func sleep(ctx context.Context, d time.Duration) {
 
 func runSession(ctx context.Context, l *link, cfg Config) error {
 	s := &session{link: l, cfg: cfg, locked: isSessionLocked(), started: make(map[string]time.Time)}
+	s.info.update()
 	s.rebuild()
 	if err := s.sendState(); err != nil {
 		return err
@@ -122,6 +126,8 @@ func runSession(ctx context.Context, l *link, cfg Config) error {
 	defer settle.Stop()
 	lockCheck := time.NewTicker(lockCheckInterval)
 	defer lockCheck.Stop()
+	infoTick := time.NewTicker(lockInfoInterval)
+	defer infoTick.Stop()
 	iconsTouched := false
 
 	for {
@@ -136,6 +142,14 @@ func runSession(ctx context.Context, l *link, cfg Config) error {
 			}
 		case <-lockCheck.C:
 			if err := s.refreshLock(); err != nil {
+				return err
+			}
+		case <-infoTick.C:
+			s.info.update()
+			if !s.locked {
+				continue
+			}
+			if err := l.send(s.info.message(time.Now())); err != nil {
 				return err
 			}
 		case event, ok := <-events:
@@ -274,7 +288,7 @@ func (s *session) refreshLock() error {
 // sendState sends the board everything it should currently show.
 func (s *session) sendState() error {
 	if s.locked {
-		return s.link.send(map[string]any{"t": "lock"})
+		return s.link.send(s.info.message(time.Now()))
 	}
 	if err := s.sendScreen(); err != nil {
 		return err

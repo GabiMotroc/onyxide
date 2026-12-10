@@ -158,8 +158,8 @@ func runDeck(_ *cobra.Command, _ []string) error {
 		defer f.Close()
 		log.SetOutput(f)
 	}
-	if !lockDetectionSupported {
-		log.Printf("warning: this system cannot detect a locked screen, so the deck stays active when locked")
+	if warning := lockDetectionWarning(); warning != "" {
+		log.Printf("warning: %s", warning)
 	}
 	if _, err := loadConfigOrHint(); errors.Is(err, errNoConfig) {
 		return err

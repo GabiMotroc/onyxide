@@ -8,8 +8,6 @@ import (
 )
 
 const (
-	lockDetectionSupported = true
-
 	wtsCurrentServerHandle = 0
 	wtsCurrentSession      = 0xFFFFFFFF
 	wtsSessionInfoEx       = 25
@@ -35,6 +33,10 @@ var (
 // sessionLocked reports whether this Windows session is unavailable to its user:
 // locked, disconnected, or switched away from. Anything other than a clear
 // "active and unlocked" counts as locked, so a failure cannot leave the deck open.
+func lockDetectionWarning() string {
+	return ""
+}
+
 func sessionLocked() bool {
 	var buffer *wtsInfoEx
 	var size uint32

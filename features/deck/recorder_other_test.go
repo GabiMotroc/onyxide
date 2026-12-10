@@ -19,3 +19,10 @@ func writeRecorderScript(t *testing.T, dir, marker string) string {
 	}
 	return script
 }
+
+func writeExecutable(t *testing.T, dir, name string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0755); err != nil {
+		t.Fatal(err)
+	}
+}

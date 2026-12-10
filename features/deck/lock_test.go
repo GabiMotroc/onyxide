@@ -208,5 +208,5 @@ func TestActionKey(t *testing.T) {
 }
 
 func TestRealLockQueryAnswers(t *testing.T) {
-	t.Logf("session locked: %v (detection supported: %v)", sessionLocked(), lockDetectionSupported)
+	t.Logf("session locked: %v (warning: %q)", sessionLocked(), lockDetectionWarning())
 }
