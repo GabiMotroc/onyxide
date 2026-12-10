@@ -36,6 +36,7 @@ onyxide deck                 # run it
 onyxide deck check           # validate deck.json and show what it will display
 onyxide deck icons           # list the icons
 onyxide deck autostart on    # start at login (Windows)
+onyxide deck update fw.bin   # install firmware without touching the board's buttons
 ```
 
 Saving `deck.json` updates the screen. While the PC is locked the deck hides

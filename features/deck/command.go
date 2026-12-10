@@ -126,10 +126,23 @@ var autostartCmd = &cobra.Command{
 	},
 }
 
+var updateCmd = &cobra.Command{
+	Use:   "update <firmware.bin>",
+	Short: "Install new firmware on the board over USB, without touching its buttons",
+	Args:  cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		out := cmd.OutOrStdout()
+		cmd.SilenceUsage = true
+		return updateFirmware(args[0], portFlag, func(format string, a ...any) {
+			fmt.Fprintf(out, format, a...)
+		})
+	},
+}
+
 func init() {
-	Command.Flags().StringVar(&portFlag, "port", "", "serial port, e.g. COM4 (default: detect)")
+	Command.PersistentFlags().StringVar(&portFlag, "port", "", "serial port, e.g. COM4 (default: detect)")
 	Command.Flags().StringVar(&logFlag, "log", "", "write the log to this file")
-	Command.AddCommand(initCmd, checkCmd, pathCmd, iconsCmd, autostartCmd)
+	Command.AddCommand(initCmd, checkCmd, pathCmd, iconsCmd, autostartCmd, updateCmd)
 }
 
 func runDeck(_ *cobra.Command, _ []string) error {

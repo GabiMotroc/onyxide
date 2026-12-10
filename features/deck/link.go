@@ -24,9 +24,13 @@ const (
 type incoming struct {
 	Type string `json:"t"`
 	Dev  string `json:"dev"`
-	Rev  int64  `json:"rev"`
-	ID   int    `json:"id"`
-	Dir  int    `json:"dir"`
+	FW   int    `json:"fw"`
+	Seq  int    `json:"seq"`
+	// Message explains a failed update.
+	Message string `json:"m"`
+	Rev     int64  `json:"rev"`
+	ID      int    `json:"id"`
+	Dir     int    `json:"dir"`
 
 	// Touch reports, logged to help diagnose how the panel behaves.
 	Target  int `json:"target"`
@@ -49,6 +53,10 @@ type link struct {
 	readErr chan error
 	done    chan struct{}
 	closing sync.Once
+	// firmware is the version the board reported when it connected.
+	firmware int
+	// setBaud changes the port's speed. It is nil when there is no real port.
+	setBaud func(int) error
 }
 
 func candidatePorts(configured string) ([]string, error) {
@@ -95,6 +103,9 @@ func openLink(name string) (*link, error) {
 		lines:   make(chan incoming, 16),
 		readErr: make(chan error, 1),
 		done:    make(chan struct{}),
+		setBaud: func(baud int) error {
+			return port.SetMode(&serial.Mode{BaudRate: baud})
+		},
 	}
 	go l.readLoop()
 
@@ -116,6 +127,7 @@ func (l *link) handshake() error {
 		select {
 		case m := <-l.lines:
 			if m.Type == "hello" && m.Dev == deviceName {
+				l.firmware = m.FW
 				return nil
 			}
 		case err := <-l.readErr:
