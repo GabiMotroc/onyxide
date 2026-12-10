@@ -11,6 +11,11 @@ func projectLocation() string {
 	return filepath.Join(store.DataDir(), "projects.json")
 }
 
+// ProjectsPath is the file projects are stored in.
+func ProjectsPath() string {
+	return projectLocation()
+}
+
 func SaveProjects(projects []Project) error {
 	sortByScoreDesc(projects)
 	return store.Save(projects, projectLocation())

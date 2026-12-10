@@ -24,3 +24,19 @@ go run main.go app list
 ```bash
 go install ./cmd/o
 ```
+
+## Deck
+
+`onyxide deck` shows your projects and custom buttons on a Cheap Yellow Display
+(ESP32-2432S028) over USB. The firmware is kept separately from this repo.
+
+```bash
+onyxide deck init            # create deck.json
+onyxide deck                 # run it
+onyxide deck check           # validate deck.json and show what it will display
+onyxide deck icons           # list the icons
+onyxide deck autostart on    # start at login (Windows)
+```
+
+Saving `deck.json` updates the screen. While the PC is locked the deck hides
+everything and ignores taps.

@@ -3,6 +3,7 @@ package cmd
 import (
 	"onyxide/cmd/shell"
 	"onyxide/features/app"
+	"onyxide/features/deck"
 	"onyxide/features/proj"
 	"os"
 
@@ -39,6 +40,7 @@ func init() {
 	RootCmd.AddCommand(app.Command)
 	RootCmd.AddCommand(proj.Command)
 	RootCmd.AddCommand(proj.OpenCmd)
+	RootCmd.AddCommand(deck.Command)
 	RootCmd.AddCommand(shell.InitCmd)
 	RootCmd.AddCommand(shell.UninitCmd)
 }
